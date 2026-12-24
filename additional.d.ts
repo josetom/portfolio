@@ -23,5 +23,16 @@ export type Route = {
 
 export type BlogMeta = Pick<
   Blog,
-  'title' | 'publishedAt' | 'summary' | 'tags' | 'image' | 'readingTime' | 'wordCount' | 'slug'
+  | 'title'
+  | 'publishedAt'
+  | 'summary'
+  | 'tags'
+  | 'image'
+  | 'coverImage'
+  | 'coverImageAlt'
+  | 'sourceUrl'
+  | 'sourceName'
+  | 'readingTime'
+  | 'wordCount'
+  | 'slug'
 >;

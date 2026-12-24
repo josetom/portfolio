@@ -8,13 +8,18 @@ import { Blog } from '.contentlayer/types';
 import Container from '@/components/layouts/Container';
 import ShareBlogToSocial from '@/components/blog/ShareBlogToSocial';
 import MDXComponents from '@/components/blog/MDXComponents';
+import SourceCallout from '@/components/blog/SourceCallout';
 import Jose from '@/data/Jose';
 import { siteUrl } from '@/data/site';
+import { absoluteAssetUrl, getCoverImage } from '@/lib/blog';
 import { formatPublishedDate } from '@/lib/dates';
 
 export default function BlogPost({ blog }: { blog: Blog }) {
   const MDXContent = useMDXComponent(blog.body.code);
   const blogUrl = `${siteUrl}/blog/${blog.slug}`;
+  const coverImage = getCoverImage(blog);
+  const coverAlt = blog.coverImageAlt || blog.title;
+  const ogImage = absoluteAssetUrl(coverImage || blog.image);
 
   return (
     <Container>
@@ -22,7 +27,7 @@ export default function BlogPost({ blog }: { blog: Blog }) {
         <meta name="title" property="og:title" content={blog.title} />
         <meta key="og:url" name="url" property="og:url" content={blogUrl} />
         <meta name="type" property="og:type" content="article" />
-        <meta name="image" property="og:image" content={blog.image} />
+        <meta name="image" property="og:image" content={ogImage} />
         <meta name="author" content="Jose Tom" />
         <meta name="publishedDate" property="article:published_time" content={blog.publishedAt.slice(0, 10)} />
         <meta name="description" property="og:description" content={blog.summary} />
@@ -30,47 +35,73 @@ export default function BlogPost({ blog }: { blog: Blog }) {
         <title>{blog.title}</title>
       </Head>
 
-      <article className="relative overflow-hidden">
-        <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8 pt-8 sm:pt-12 pb-16">
-          <div className="mb-6">
+      <article>
+        <div className="mx-auto max-w-[42rem] px-4 pb-20 pt-8 sm:px-6 sm:pt-12 lg:px-8">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-neutral-500 dark:text-neutral-400">
             <Link href="/blog" passHref>
-              <a className="text-sm text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200">
-                ← Back to blog
-              </a>
+              <a className="hover:text-neutral-800 dark:hover:text-neutral-200">← Writing</a>
+            </Link>
+            <span aria-hidden="true" className="text-neutral-300 dark:text-neutral-700">
+              /
+            </span>
+            <Link href="/" passHref>
+              <a className="hover:text-neutral-800 dark:hover:text-neutral-200">Home</a>
             </Link>
           </div>
 
-          <header className="rounded-2xl border border-gray-200 dark:border-gray-700/80 bg-white dark:bg-[#111827] p-6 sm:p-8">
-            <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-gray-900 dark:text-white">
-              {blog.title}
-            </h1>
+          {coverImage ? (
+            <figure className="mt-8 overflow-hidden rounded-xl border border-neutral-200 dark:border-neutral-800">
+              <Image
+                src={coverImage}
+                alt={coverAlt}
+                width={1200}
+                height={630}
+                priority
+                className="h-auto w-full"
+                sizes="(max-width: 768px) 100vw, 672px"
+              />
+            </figure>
+          ) : null}
 
-            <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <div className="flex items-center">
-                <Image
-                  alt={Jose.name}
-                  height={28}
-                  width={28}
-                  src={Jose.image}
-                  className="rounded-full"
-                />
-                <p className="ml-2 text-sm text-gray-700 dark:text-gray-300">
-                  {Jose.name} · {formatPublishedDate(blog.publishedAt)}
-                </p>
-              </div>
-              <p className="text-sm text-gray-500 dark:text-gray-400">{blog.readingTime.text}</p>
-            </div>
-
-            <div className="mt-4">
+          <header className={coverImage ? 'mt-8' : 'mt-10'}>
+            <h1>{blog.title}</h1>
+            <p className="mt-4 text-lg leading-relaxed text-neutral-600 dark:text-neutral-300">
+              {blog.summary}
+            </p>
+            <div className="mt-6 flex flex-col gap-4 border-b border-neutral-200 pb-6 dark:border-neutral-800 sm:flex-row sm:items-center sm:justify-between">
+              <p className="text-sm text-neutral-500 dark:text-neutral-400">
+                {Jose.name}
+                <span aria-hidden="true"> · </span>
+                {formatPublishedDate(blog.publishedAt)}
+                <span aria-hidden="true"> · </span>
+                {blog.readingTime.text}
+              </p>
               <ShareBlogToSocial blog={blog}></ShareBlogToSocial>
             </div>
           </header>
 
-          <div className="prose mt-8 max-w-none text-base text-neutral-700 dark:prose-invert dark:text-neutral-300">
+          {blog.sourceUrl ? (
+            <div className="mt-8">
+              <SourceCallout sourceUrl={blog.sourceUrl} sourceName={blog.sourceName}></SourceCallout>
+            </div>
+          ) : null}
+
+          <div className="prose prose-neutral mt-10 max-w-none text-[1.0625rem] leading-8 text-neutral-700 dark:prose-invert dark:text-neutral-300">
             <MDXContent components={MDXComponents} />
           </div>
 
-          <footer className="mt-12 pt-6 border-t border-gray-200 dark:border-gray-700/80 flex justify-end">
+          {blog.sourceUrl ? (
+            <div className="mt-12">
+              <SourceCallout sourceUrl={blog.sourceUrl} sourceName={blog.sourceName}></SourceCallout>
+            </div>
+          ) : null}
+
+          <footer className="mt-12 flex flex-col gap-4 border-t border-neutral-200 pt-6 dark:border-neutral-800 sm:flex-row sm:items-center sm:justify-between">
+            <Link href="/blog" passHref>
+              <a className="text-sm text-neutral-500 hover:text-neutral-800 dark:text-neutral-400 dark:hover:text-neutral-200">
+                ← All writing
+              </a>
+            </Link>
             <ShareBlogToSocial blog={blog}></ShareBlogToSocial>
           </footer>
         </div>
