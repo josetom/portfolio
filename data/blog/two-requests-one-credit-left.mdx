@@ -1,0 +1,17 @@
+---
+title: Two requests, one credit left (Excerpt)
+publishedAt: "2026-12-24"
+summary: Excerpt from a Chargebee Engineering article on credit ledgers, locks, and holds.
+tags: chargebee,prepaid-credits,usage-based-billing,architecture
+image: /images/blog/two-requests-one-credit-left.png
+coverImage: /images/blog/two-requests-one-credit-left.png
+coverImageAlt: Two Generate video buttons and a gold coin marked 1, showing two requests competing for one remaining credit.
+sourceUrl: https://medium.com/chargebee-engineering/two-requests-one-credit-left-7a5580ef6dab
+sourceName: Medium
+---
+
+Two people on the same team click “Generate video” at the same moment. The team has enough credits left for one video. Both requests read the balance, both see enough, and both start rendering. Neither read was wrong. So how do you stop the second one before it touches a GPU?
+
+A usage meter adds up what has already happened. If an event arrives a few seconds late, the total catches up and the invoice at the end of the month is still right. With prepaid credits, the balance is used to decide whether the work should happen at all. You need the answer before the work starts, and it depends on what everyone else on the account is spending at that moment.
+
+The rest of the article covers reading a cache versus the ledger, waiting on row locks for hot credit balances, holding credits before expensive work starts, and keeping ledger history immutable. It also shares Chargebee’s production numbers from November 2026.
